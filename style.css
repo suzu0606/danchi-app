@@ -1,0 +1,150 @@
+body {
+  margin: 0;
+  background: white;
+  font-family: sans-serif;
+  overflow: hidden;
+}
+
+/* 説明 */
+.intro {
+  position: fixed;
+  top: 7vh;
+  left: 2vw;
+  width: clamp(260px, 30vw, 500px);
+  z-index: 20;
+}
+
+/* ===== UI右側まとめ ===== */
+.uiRight {
+  position: fixed;
+  right: 30px;
+  top: 220px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 60px;
+
+  z-index: 30;
+}
+
+/* 資料パネル */
+.infoPanel {
+  width: clamp(260px, 22vw, 360px);
+
+  opacity: 0;
+  transform: translateX(40px);
+  transition: 0.3s;
+}
+
+.infoPanel img {
+  width: 100%;
+}
+
+.infoPanel.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ===== 横ズームバー（左側に表示、上からの位置調整） ===== */
+#zoomSlider {
+  width: 220px;
+  height: 14px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  background: transparent;
+  z-index: 50;
+  
+  position: fixed;
+  left: 40px;   /* 左側に寄せる */
+  top: 300px;   /* 上からの位置、数字を小さくするとさらに上に */
+}
+
+/* 左右ラベル */
+#zoomSlider::before,
+#zoomSlider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: orange;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+#zoomSlider::before { content: "10x"; left: -36px; }   /* 左端 */
+#zoomSlider::after  { content: "200x"; right: -50px; } /* 右端 */
+
+
+/* スライダー溝 */
+#zoomSlider::-webkit-slider-runnable-track {
+  height: 14px;
+  background: orange;
+  border: 2px solid #0b3d2e;
+}
+
+/* つまみ */
+#zoomSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  background: orange;
+  border: 2px solid #0b3d2e;
+  margin-top: -6px;
+  cursor: pointer;
+}
+
+/* Firefox */
+#zoomSlider::-moz-range-track {
+  height: 14px;
+  background: orange;
+  border: 3px solid #0b3d2e;
+}
+#zoomSlider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: orange;
+  border: 3px solid #0b3d2e;
+  cursor: pointer;
+}
+
+/* 世界 */
+.content {
+  position: absolute;
+  width: 4000px;
+  height: 4000px;
+  transform-origin: 0 0;
+}
+
+/* 画像 */
+.content img {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* クリック対象 */
+#targetCell {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 穴 */
+.overlay {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+
+  background: radial-gradient(
+    circle at center,
+    transparent 25vw,
+    #808080 26vw
+  );
+
+  pointer-events: none;
+  z-index: 10;
+}
+
+

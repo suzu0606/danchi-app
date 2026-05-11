@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>顕微鏡UI 完全版</title>
+<style>
+body {
+  margin: 0;
+  background: white;
+  font-family: sans-serif;
+  overflow: hidden;
+}
+
+.intro {
+  position: fixed;
+  top: 50px;
+  left: 1vw;
+  width: clamp(260px, 30vw, 500px);
+  z-index: 20;
+}
+
+.uiRight {
+  position: fixed;
+  right: 10px;
+  top: 200px;
+  z-index: 30;
+}
+
+.infoPanel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(260px, 22vw, 360px);
+  opacity: 0;
+  transform: translateX(40px);
+  transition: 0.3s;
+}
+.infoPanel img { width: 100%; }
+.infoPanel.show { opacity: 1; transform: translateX(0); }
+
+#zoomSlider {
+  position: fixed;
+  left: 50px;
+  width: clamp(150px, 15vw, 300px);
+  height: 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  z-index: 50;
+}
+
+#zoomSlider::before,
+#zoomSlider::after {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #004c02;
+  font-weight: bold;
+  pointer-events: none;
+}
+#zoomSlider::before { content: "10x"; left: -36px; }
+#zoomSlider::after  { content: "200x"; right: -50px; }
+
+#zoomSlider::-webkit-slider-runnable-track {
+  height: 14px;
+  background: orange;
+  border: 2px solid #0b3d2e;
+}
+#zoomSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  background: orange;
+  border: 2px solid #0b3d2e;
+  margin-top: -6px;
+  cursor: pointer;
+}
+
+.content {
+  position: absolute;
+  width: 4000px;
+  height: 4000px;
+  transform-origin: 0 0;
+}
+.content img {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* クリック対象 */
+#targetCell,
+#targetCell1,
+#targetCell2,
+#targetCell3,
+#targetCell4,
+#targetCell5,
+#targetCell7,
+#targetCell8,
+#targetCell9,
+#targetCell10 {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.overlay {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at center, transparent 25vw, #808080 26vw);
+  pointer-events: none;
+  z-index: 10;
+}
+</style>
+</head>
+
+<body>
+
+<img src="setumei.png" class="intro">
+
+<div class="uiRight">
+  <div class="infoPanel" id="infoPanel"><img src="siryo.png"></div>
+  <div class="infoPanel" id="infoPanel2"><img src="siryo2.png"></div>
+  <div class="infoPanel" id="infoPanel1"><img src="siryo1.png"></div>
+  <div class="infoPanel" id="infoPanel3"><img src="siryo3.png"></div>
+  <div class="infoPanel" id="infoPanel11"><img src="siryo11.png"></div>
+  <div class="infoPanel" id="infoPanel8"><img src="siryo8.png"></div>
+  <div class="infoPanel" id="infoPanel10"><img src="siryo10.png"></div>
+  <div class="infoPanel" id="infoPanel9"><img src="siryo9.png"></div>
+  <div class="infoPanel" id="infoPanel5"><img src="siryo5.png"></div>
+
+  <!-- ★追加 -->
+  <div class="infoPanel" id="infoPanel4">
+    <img src="siryo4.png">
+  </div>
+</div>
+
+<input type="range" id="zoomSlider" min="0.3" max="2" step="0.01" value="1.2">
+
+<div class="content" id="content">
+  <img src="danchi1.png" id="targetCell1" style="left:1800px; top:1800px; width:400px;">
+  <img src="danchi2.png" id="targetCell2" style="left:900px; top:2300px; width:550px;">
+  <img src="danchi3.png" id="targetCell3" style="left:2400px; top:900px; width:550px;">
+  <img src="danchi4.png" id="targetCell4" style="left:900px; top:1500px; width:600px;">
+  <img src="danchi5.png" id="targetCell5" style="left:2500px; top:2500px; width:520px;">
+  <img src="danchi6.png" id="targetCell" style="left:1500px; top:800px; width:580px;">
+  
+  <!-- ★追加 -->
+  <img src="danchi7.png" id="targetCell7" style="left:3000px; top:1800px; width:550px;">
+  
+  <img src="danchi8.png" id="targetCell8" style="left:2300px; top:1500px; width:600px;">
+  <img src="danchi9.png" id="targetCell9" style="left:2000px; top:2200px; width:550px;">
+  <img src="danchi10.png" id="targetCell10" style="left:1400px; top:2800px; width:500px;">
+</div>
+
+<div class="overlay"></div>
+
+<script>
+const content = document.getElementById('content');
+const slider = document.getElementById('zoomSlider');
+
+const target = document.getElementById('targetCell');
+const target2 = document.getElementById('targetCell2');
+const target1 = document.getElementById('targetCell1');
+const target3 = document.getElementById('targetCell3');
+const target4 = document.getElementById('targetCell4');
+const target5 = document.getElementById('targetCell5');
+const target8 = document.getElementById('targetCell8');
+const target9 = document.getElementById('targetCell9');
+const target10 = document.getElementById('targetCell10');
+
+/* ★追加 */
+const target7 = document.getElementById('targetCell7');
+
+const panel = document.getElementById('infoPanel');
+const panel2 = document.getElementById('infoPanel2');
+const panel1 = document.getElementById('infoPanel1');
+const panel3 = document.getElementById('infoPanel3');
+const panel11 = document.getElementById('infoPanel11');
+const panel8 = document.getElementById('infoPanel8');
+const panel9 = document.getElementById('infoPanel9');
+const panel10 = document.getElementById('infoPanel10');
+const panel5 = document.getElementById('infoPanel5');
+
+/* ★追加 */
+const panel4 = document.getElementById('infoPanel4');
+
+const intro = document.querySelector('.intro');
+
+let currentX = 0, currentY = 0, scale = 1, initialized = false;
+
+function placeSlider() {
+  const rect = intro.getBoundingClientRect();
+  slider.style.top = `${rect.bottom + 80}px`;
+}
+window.addEventListener('load', placeSlider);
+window.addEventListener('resize', placeSlider);
+
+function updateTransform() {
+  content.style.transform = `translate(${currentX}px, ${currentY}px) scale(${scale})`;
+}
+
+window.addEventListener('wheel', (e) => {
+  if (!initialized) return;
+  currentX -= e.deltaX * 0.5;
+  currentY -= e.deltaY * 0.5;
+  updateTransform();
+}, { passive: true });
+
+slider.addEventListener('input', () => {
+  const newScale = parseFloat(slider.value);
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  currentX = cx - (cx - currentX) * (newScale / scale);
+  currentY = cy - (cy - currentY) * (newScale / scale);
+  scale = newScale;
+  updateTransform();
+});
+
+window.addEventListener('load', () => {
+  const centerX = 2000;
+  const centerY = 2000;
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  scale = parseFloat(slider.value);
+  currentX = cx - centerX * scale;
+  currentY = cy - centerY * scale;
+  updateTransform();
+  initialized = true;
+});
+
+/* 全消し */
+function resetPanels() {
+  panel.classList.remove('show');
+  panel1.classList.remove('show');
+  panel2.classList.remove('show');
+  panel3.classList.remove('show');
+  panel11.classList.remove('show');
+  panel8.classList.remove('show');
+  panel9.classList.remove('show');
+  panel10.classList.remove('show');
+  panel5.classList.remove('show');
+  panel4.classList.remove('show'); /* ★追加 */
+}
+
+/* クリック */
+target.addEventListener('click', () => { resetPanels(); panel.classList.toggle('show'); });
+target2.addEventListener('click', () => { resetPanels(); panel2.classList.toggle('show'); });
+target1.addEventListener('click', () => { resetPanels(); panel1.classList.toggle('show'); });
+target3.addEventListener('click', () => { resetPanels(); panel3.classList.toggle('show'); });
+target4.addEventListener('click', () => { resetPanels(); panel11.classList.toggle('show'); });
+target5.addEventListener('click', () => { resetPanels(); panel5.classList.toggle('show'); });
+target8.addEventListener('click', () => { resetPanels(); panel8.classList.toggle('show'); });
+target9.addEventListener('click', () => { resetPanels(); panel9.classList.toggle('show'); });
+target10.addEventListener('click', () => { resetPanels(); panel10.classList.toggle('show'); });
+
+/* ★追加 */
+target7.addEventListener('click', () => { resetPanels(); panel4.classList.toggle('show'); });
+
+</script>
+
+</body>
+</html>
